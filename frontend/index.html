@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Smart Expense Tracker - manage your income and expenses.">
+  <title>Smart Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">₹</span><span>SpendWise</span></div>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-item active" type="button"><span>▦</span> Overview</button>
+      <button class="nav-item" id="transactionsNav" type="button"><span>↔</span> Transactions</button>
+      <div class="sidebar-bottom">
+        <div class="help-card"><div class="help-icon">✦</div><strong>Stay on track</strong><p>Small steps today make a healthier financial future.</p></div>
+        <button class="profile" id="logoutBtn" type="button"><span class="avatar" id="avatar">G</span><span class="profile-text"><strong id="profileName">Guest</strong><small>Sign out</small></span><span class="logout-icon">↗</span></button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar"><div><p class="eyebrow">PERSONAL FINANCE</p><h1>Overview</h1></div><div class="top-actions"><span class="today-pill" id="todayLabel"></span><button class="primary-btn" id="addTopBtn" type="button">＋ Add transaction</button></div></header>
+      <section class="welcome-row"><div><h2 id="welcomeTitle">Your money, in focus.</h2><p>Here’s a snapshot of your financial activity.</p></div><div class="month-select"><label for="monthFilter">PERIOD</label><input type="month" id="monthFilter"></div></section>
+
+      <section class="stats-grid">
+        <article class="stat-card balance-card"><div class="stat-head"><span>Total balance</span><span class="stat-icon">◈</span></div><div class="stat-value" id="balanceValue">₹0.00</div><div class="stat-foot">Income minus expenses</div></article>
+        <article class="stat-card"><div class="stat-head"><span>Total income</span><span class="stat-icon income-icon">↗</span></div><div class="stat-value" id="incomeValue">₹0.00</div><div class="stat-foot">Money received</div></article>
+        <article class="stat-card"><div class="stat-head"><span>Total expenses</span><span class="stat-icon expense-icon">↘</span></div><div class="stat-value" id="expenseValue">₹0.00</div><div class="stat-foot">Money spent</div></article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel chart-panel"><div class="panel-heading"><div><h3>Spending overview</h3><p>Expense distribution by category</p></div><span class="chart-tag">THIS PERIOD</span></div><div class="chart-wrap"><canvas id="categoryChart"></canvas><div id="chartEmpty" class="chart-empty">Add expenses to see your chart.</div></div></article>
+        <article class="panel insight-panel"><div class="panel-heading"><div><h3>Quick insight</h3><p>Your monthly snapshot</p></div><span class="insight-spark">✦</span></div><div class="insight-number" id="savingRate">0%</div><strong>Income retained</strong><p id="insightText">Add income and expenses to understand your saving rate.</p><div class="progress-track"><div id="savingProgress" class="progress-fill"></div></div></article>
+      </section>
+
+      <section class="panel transactions-panel" id="transactionsSection"><div class="panel-heading transaction-heading"><div><h3>Recent transactions</h3><p>Your latest income and expenses</p></div><select id="typeFilter" class="filter-select"><option value="all">All transactions</option><option value="income">Income</option><option value="expense">Expenses</option></select></div><div class="table-wrap"><table><thead><tr><th>TRANSACTION</th><th>CATEGORY</th><th>DATE</th><th>AMOUNT</th><th></th></tr></thead><tbody id="transactionRows"><tr><td colspan="5" class="empty-row">Log in to view your transactions.</td></tr></tbody></table></div></section>
+      <footer>SpendWise <span>·</span> Built for learning and personal finance management</footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="authModal"><div class="modal auth-modal"><button class="close-btn" id="authClose" aria-label="Close">×</button><div class="modal-brand">₹ SpendWise</div><h2 id="authTitle">Welcome back</h2><p class="modal-subtitle" id="authSubtitle">Sign in to manage your money.</p><form id="authForm"><div class="field" id="nameField" hidden><label>FULL NAME</label><input id="fullName" autocomplete="name" placeholder="Your name"></div><div class="field"><label>EMAIL ADDRESS</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></div><div class="field"><label>PASSWORD</label><input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></div><p class="form-error" id="authError"></p><button class="primary-btn full-btn" id="authSubmit" type="submit">Sign in</button></form><p class="switch-auth" id="switchAuth">New here? <button type="button">Create an account</button></p></div></div>
+
+  <div class="modal-backdrop" id="transactionModal"><div class="modal transaction-modal"><button class="close-btn" id="transactionClose" aria-label="Close">×</button><h2 id="transactionModalTitle">Add transaction</h2><p class="modal-subtitle">Record money coming in or going out.</p><form id="transactionForm"><div class="type-toggle"><label><input type="radio" name="type" value="expense" checked><span>Expense</span></label><label><input type="radio" name="type" value="income"><span>Income</span></label></div><div class="field"><label>AMOUNT (₹)</label><input id="amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></div><div class="form-two"><div class="field"><label>CATEGORY</label><select id="category" required><option>Food</option><option>Transport</option><option>Shopping</option><option>Bills</option><option>Health</option><option>Education</option><option>Entertainment</option><option>Salary</option><option>Freelance</option><option>Investment</option><option>Other</option></select></div><div class="field"><label>DATE</label><input id="transactionDate" type="date" required></div></div><div class="field"><label>DESCRIPTION</label><input id="description" maxlength="120" placeholder="What was this for?"></div><p class="form-error" id="transactionError"></p><button class="primary-btn full-btn" type="submit">Save transaction</button></form></div></div>
+  <div class="toast" id="toast"></div>
+  <script src="config.js"></script><script src="app.js"></script>
+</body>
+</html>
